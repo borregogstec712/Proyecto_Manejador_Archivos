@@ -1,22 +1,32 @@
-# https://github.com/borregogstec712/Proyecto_Manejador_Archivos
+# Repositorio: https://github.com/borregogstec712/Proyecto_Manejador_Archivos
 
-##-- NOTAS e IDEAS --##
+##----NOTAS e IDEAS----##
 # Considerar hacer control de versiones muy basico?
-    #-> Osea que guarde en unps archivos los estados pasados de los archivos???
+    #-> Osea que guarde en unos archivos los estados pasados de los archivos???
     #-> Mejor que genere un archivo final y conserve los originales
     #-> Que solo genere un nuevo archivo, que le ponga el nombre en comun y que los pasados los guarde con nombres diferentes basandose en si eran la carpeta 1 o 2
     #-> Inicialmente habia considerado hacer una comparación de archivos directa basandome en el sort que obtenia al ordenas basandome en comparación directa, pero le añade demasiado tiempo, por lo que decidi modificar el algoritmo y mejor hacer una comparación en arbol basandome en las primeras letras y peso, osea, solo se compara el archivo contra el subset de archivos con la misma letra, que este como en arbol, y luego se hace la comparación por nombre y peso, pero no se hace directamente en la lista original
 
 
-##-- CODIGO --##
+##----------------CODIGO----------------##
 
-# Importar bibliotecas para manipular archivos
+##----BIBLIOTECAS----##
 from pathlib import Path
 from datetime import datetime
 import math
+import shutil
+import string
+
+from gestor_carpetas import (
+    validar_carpeta,
+    obtener_matriz_archivos,
+    comparar_archivos,
+    crear_carpeta_final,
+    comparar_carpetas
+)
 
 
-##-- REHACER EL PROGRAMA --##
+##----REHACER EL PROGRAMA----##
 ## Estoy pensando hacer el programa, quiero hacer una estructura mas simple, se me estaba ocurriendo algo simple
 ## que al hacer la comparación de los archivos lo que se guarde sea la ruta correcta al archivo, osea, 
 ## que se guarde digamos el nombre, osea el nombre del objeto, 
@@ -33,13 +43,23 @@ import math
 ## Se busca que la función actualizar() este imprimiendo todos los cambios, aunque tambien seria necesario llevar un contador de archivos modificados, duplicados, etc... que lo deberia de regresar idealmente la función compararCarpetas(a, b)
 ## La función compararCarpetas(), acepta pues dos carpetas y regresa una nueva con los nuevos objetos y sus referencias a los caminos que se buscan, para que luego la función crearCarpeta() recorra todo ese diccionario final y cree la nueva carpeta con los documentos correspondientes.
 ## La idea es que las carpetas originales no se toquen para nada, simplemente se usen como referencias y luego se cree la carpeta final basandose en el mapa que se creo.
+
+
 ## Antes de crear la carpeta final, voy a hacer una función de revisarArchivos(), que basicamente recorra cada uno de los documentos, te muestre su nombre, de la comparación de que archivos surgio, y su peso y fecha de creación, y te de la opcion de agregarlo, no agregarlo, pasar al siguiente grupo de letras, o ya finalizar el proceso, manteniendo los cambios nuevos, pero dejando los demas que no se modificaron como y por default y si agregandolos(y/n/s/e)
 ## El "y" va a ser una propiedad de cada objeto, va a ser "estado" : "y" o "n" ; y es lo que se va a checar cuando se esta creando la carpeta, para ver si el archivo se agrega a la versión final. 
 ## Al finalizar esto, te pide el nombre para la carpeta, por default elige el nombre de la carpeta A original + la fecha del dia de hoy, de la forma "DocumentosA_AA/AA/AA", asi que puedes darlo enter para guardarlo asi o modificar el nombre,
 ## La nueva carpeta siempre se guarda en la misma ubicación que las otras dos carpetas, en el mismo nivel/jerarquia
 ## La función revisarArchivos() solo va a funcionar de forma local
 
-# FUNCIONES
+
+##---- ACTUALIZACIONES 11/29/2026 ----##
+## Para cumplir con la rubrica la función obtener_archivos() va a guardar los archivos en una matriz mejor, de 27 columnas, A-Z y #
+## Tambien la mayoria de funciones generales de manejo de archivos se van a guardar en un archivo aparte y se va a hacer un import de "gestor_carpetas.py"
+## 
+
+
+
+##----FUNCIONES----##
     
 # def compararArchivosMD(a, b): --> Asume que ya se sabe que dos archivos md tienen cierto nivel de similitud dentro de un cierto rango definido en una función que valide, en la función compararArchivos(a, b), y en esos casos especificos de coincidencia de al menos el peso en un rango, mas nombre, se entra, y se reconstruye un nuevo archivo
 
@@ -50,59 +70,6 @@ def tamañoCarpeta(c):
     #-> Regresa el numero de archivos en una carpeta
 
 
-## validarCarpeta(c) -> Verifica que las carpetas existan en la ruta correcta
-def validarCarpetas(c):
-    carpeta = Path(c)
-    return carpeta.is_dir()
-
-def obtenerArchivos(c):     
-    # Obtiene los archivos de una carpeta y su peso
-    #-> Actualización: Tambien obtener su ruta absoluta para usarla al agregar los archivos en la nueva carpeta
-    #-> Evaluar si conviene usar ultima fecha de modificación para evaluar
-
-    carpeta = Path(c)
-
-    if not carpeta.exists() or not carpeta.is_dir():
-        return "La ruta especificada no existe"
-
-    documentos = []
-
-    for archivo in carpeta.iterdir():
-        if archivo.is_file():
-
-            primera_letra = archivo.name[0].upper()
-            if not primera_letra.isalpha():
-                primera_letra = '#'
-
-            caracteristicas = archivo.stat()
-            
-            fecha_creacion = datetime.fromtimestamp(caracteristicas.st_ctime).strftime('%Y-%m-%d %H:%M:%S')
-            fecha_modificacion = datetime.fromtimestamp(caracteristicas.st_mtime).strftime('%Y-%m-%d %H:%M:%S')
-            
-            grupo_existente = None
-            for grupo in documentos:
-                if grupo["letra"] == primera_letra:
-                    grupo_existente = grupo
-                    break
-            
-            if grupo_existente is None:
-                grupo_existente = {
-                    "letra": primera_letra,
-                    "archivos": []
-                }
-                documentos.append(grupo_existente)
-
-            grupo_existente["archivos"].append({
-                "nombre": archivo.name,
-                "ruta_absoluta": str(archivo.resolve()),
-                "peso_kb": round(caracteristicas.st_size / 1024, 2),
-                "fecha_creacion": fecha_creacion,
-                "fecha_modificacion": fecha_modificacion,
-                "extension": archivo.suffix
-            })
-            
-    return documentos
-
 def compararCaracteristicas(a, b)
     if a > b :
         return a 
@@ -111,75 +78,11 @@ def compararCaracteristicas(a, b)
     else :
         return a
 
-def compararArchivos(a, b):
-    # Agarra dos archivos, que en verdad no son archivos ni nada, son objetos guardados en el diccionario.
-    # Esta es la función que no sabe nada, simplemente se le pasan dos objetos, no sabe si son de la misma letra, si tienen el mismo nombre, etc...
-    # El proposito de la función es que sea usada por la funcion compararCarpetas(a, b) para ir comparando grupo por grupo de letras, archivo por archivo
-    # Lleva acabo dos funciones, si ve que el nombre es diferente, regresa un "False" -> Este false indica que son archivos totalmente diferentes entre si, por lo que no busca hacer un archivo que reconcilie las diferencias ni nada, y regresa un none en el archivo
-    # Si ve que el es el mismo nombre entonces entra en la fase de comparación, compara fecha de creación y peso, da prioridad a peso sobre fecha de creación para elegir el archivo que se queda, y por ende el final
-    # A futuro, tal vez para el final seria interesante que valide si el archivo es markdown, que son los que me interesan para este proyecto y entonces haga una validación en caso de que el peso del archivo entre en un rengo determinado, para pasar por el archivo y vea si hay cierto nivel de similitud, y escriba un nuevo archivo, claro esto seria solo en casos especificos para mantener el codigo eficiente
-    # La función regresa un estatus y un archivo que puede ser combinado con la ruta y el nombre, que es lo mas clave, regresa un diccionario / objeto
-    
-    if a["nombre"] != b["nombre"] :
-        estatus = False
-        archivo = None
-    else :      # Entra a la fase de comparación
-
-        if a == compararCaracteristicas(a["peso_kb"] , b["peso_kb"]) :
-            archivo = a
-        else :
-            archivo = b
-
-        # Ya no se si hacerlo con puntos, porque mas bien es mejor hacerlo por filtros, por ejemplo si
-
-
-    return estatus, archivo
-
-
-def compararCarpetas(a, b):
-
-    ### Falta corregir esto, me confundi e hice mal la planeación, tengo que acabar los ciclos, es la parte mas complicada.
-
-    # Lo que este codigo hace es que agarra dos diccionarios(que ya estan organizados por letra),
-    # Y luego crea un nuevo diccionario -> que tambien va a estar organozado por letra, donde se van a guardar
-
-    diccionario_final = []   # Crea un diccionario final
-
-    for letraA in a :
-
-        grupo_existente = None
-        for grupo in documentos:
-            if grupo["letra"] == letraA
-                grupo_existente = grupo
-                break
-        
-        if grupo_existente is None:
-            grupo_existente = {
-                "letra": letraA,
-                "archivos": []
-            }
-            documentos.append(grupo_existente)
-
-        for i in range(len(letraA)) :
-            for letraB in b :
-                for j in range(len(letraB))
-                    estatus = False
-
-                    estatus, archivo = compararArchivos(i, j)
-
-                    if estatus == True :
-                    # Aqui deberia entonces de agregar este diccionario/objeto con lo datos, a una letra especifica, que se supone que es en la que estoy, pero copiandolo en el nuevo diccionario final
-
-    return documentos
-
 
 def revisarArchivos():
 
     return
 
-def crearCarpeta(diccionario_final):
- 
-    return
 
 # MAIN
 
