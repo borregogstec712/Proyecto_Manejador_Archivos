@@ -132,6 +132,9 @@ def main(): # STATUS: LISTO!
 
                     matriz_final = comparar_carpetas(matriz_A, matriz_B)
                     
+                    ruta_a = input("Ruta destino carpeta final: ")
+                    nombre_nuevo = input("Nombre Carpeta final: ")
+
                     ruta_carpeta_final, total_archivos_copiados = crear_carpeta_final(matriz_final, ruta_a, nombre_nuevo)
 
                     print(f"Ruta Carpeta Final: {ruta_carpeta_final}")

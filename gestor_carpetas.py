@@ -16,7 +16,7 @@ def validar_carpeta(ruta):  # STATUS: LISTO!
     return carpeta.is_dir()
 
 
-def obtener_matriz_archivos(ruta):  # STATUS: EN PROGRESO :|
+def obtener_matriz_archivos(ruta):  # STATUS: LISTO!
     
     # Obtiene los archivos de una carpeta y su peso
     #-> Actualización: Tambien obtener su ruta absoluta para usarla al agregar los archivos en la nueva carpeta
@@ -42,25 +42,24 @@ def obtener_matriz_archivos(ruta):  # STATUS: EN PROGRESO :|
             caracteristics = archivo.stat()
             peso_kb = round(caracteristics.st_size / 1024,2)    # El tamaño que regresa originalmente .st_size esta en bytes por lo que se debe de convertir
             fecha_modificacion = datetime.fromtimestamp(caracteristics.st_mtime).strftime("%Y-%m-%d %H:%M:%S")      # Convierte la fecha de modificación, que viene en segundos, a una fecha real y strftime le da un formato legible
+            fecha_modificacion_segundos = caracteristics.st_mtime   # Guardo la fecha en segundo especificamente para hacer la comparación de fecha de origen mas facil al comparar archivos
 
-        datos_archivo = {
+        datos_archivo = [
             archivo.name, 
             str(archivo.resolve()), # .resolve() da la ruta completa de archivo
             peso_kb ,
             fecha_modificacion, 
+            fecha_modificacion_segundos,
             "y", # Se pone yes por defecto para la función de revisión, antes de construir la lista, lo que permite elegir si el archivo se incluye o no
-            "" , # Es un espacio que se queda vacio para que la funcion de comparación evalue si gano A o B
-        }
+            "" , # Es un espacio que se queda vacio para que la funcion de comparación evalue si gano A o B ; Esto es vital al dar la información final, de cuantos de los documentos vienen de A y cuantos de B
+        ]
 
         matriz[indice].append(datos_archivo)
 
     return documentos
 
 
-
-
-
-def comparar_archivos(archivo_A, archivo_B):    # STATUS: EN PROGRESO :|
+def comparar_archivos(archivo_A, archivo_B):    # STATUS: LISTO!
     # Agarra dos archivos, que en verdad no son archivos ni nada, son objetos guardados en el diccionario.
     # Esta es la función que no sabe nada, simplemente se le pasan dos objetos, no sabe si son de la misma letra, si tienen el mismo nombre, etc...
     # El proposito de la función es que sea usada por la funcion compararCarpetas(a, b) para ir comparando grupo por grupo de letras, archivo por archivo
@@ -69,24 +68,29 @@ def comparar_archivos(archivo_A, archivo_B):    # STATUS: EN PROGRESO :|
     # A futuro, tal vez para el final seria interesante que valide si el archivo es markdown, que son los que me interesan para este proyecto y entonces haga una validación en caso de que el peso del archivo entre en un rengo determinado, para pasar por el archivo y vea si hay cierto nivel de similitud, y escriba un nuevo archivo, claro esto seria solo en casos especificos para mantener el codigo eficiente
     # La función regresa un estatus y un archivo que puede ser combinado con la ruta y el nombre, que es lo mas clave, regresa un diccionario / objeto
     
-    if a["nombre"] != b["nombre"] :
-        estatus = False
-        archivo = None
-    else :      # Entra a la fase de comparación
+    # ACTUALIZACIÓN 29-11-2026:
+    # Decidi mejor hacer la comparación general directa en la función comparar_carpetas y usar la función de comparar_archivos solo cuando se que el nombre es exactamente el mismo
 
-        if a == compararCaracteristicas(a["peso_kb"] , b["peso_kb"]) :
-            archivo = a
-        else :
-            archivo = b
+    if archivo_A[0] == archivo_B[0] :
+        
+        if archivo_A[2] > archivo_B[2] :
+            ganador = archivo_A.copy()
+            ganador[6] = "GA"
+        elif archivo_A[2] < archivo_B[2] :
+            ganador = archivo_B.copy()
+            ganador[6] = "GB"
+        elif archivo_A[2] == archivo_B[2] :
+            if archivo_A[5] > archivo_B[5]:
+                ganador = archivo_A.copy()
+                ganador[6] = "GA"
+            elif archivo_A[5] < archivo_B[5] :
+                ganador = archivo_B.copy()
+                ganador[6] = "GB"
+            else: 
+                ganador = archivo_A.copy()  # Asumo que el archivo es el mismo y uso A
+                ganador[6] = "GA"
 
-        # Ya no se si hacerlo con puntos, porque mas bien es mejor hacerlo por filtros, por ejemplo si
-
-
-    return estatus, archivo
-
-
-def crear_carpeta_final(matriz_final, ruta_a, nombre_nuevo):    # STATUS: FALTANTE :(
-    return
+        return ganador
 
 
 def comparar_carpetas(matriz_A, matriz_B):  # STATUS: EN PROGRESO :|
@@ -96,7 +100,7 @@ def comparar_carpetas(matriz_A, matriz_B):  # STATUS: EN PROGRESO :|
     # Lo que este codigo hace es que agarra dos diccionarios(que ya estan organizados por letra),
     # Y luego crea un nuevo diccionario -> que tambien va a estar organozado por letra, donde se van a guardar
 
-    diccionario_final = []   # Crea un diccionario final
+    matriz_final  = []   # Crea un diccionario final
 
     for letraA in a :
 
@@ -123,4 +127,10 @@ def comparar_carpetas(matriz_A, matriz_B):  # STATUS: EN PROGRESO :|
                     if estatus == True :
                     # Aqui deberia entonces de agregar este diccionario/objeto con lo datos, a una letra especifica, que se supone que es en la que estoy, pero copiandolo en el nuevo diccionario final
 
-    return documentos
+    return matriz_final
+
+
+def crear_carpeta_final(matriz_final, ruta_a, nombre_nuevo):    # STATUS: FALTANTE :(
+    return
+
+
