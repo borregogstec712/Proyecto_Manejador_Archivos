@@ -1,0 +1,21 @@
+
+python3 -m venv .venv
+source .venv/bin/activate
+pip install pyflowchart
+
+python3 -m pyflowchart nocommentary_versions/gestor_carpetas_nocommentary.py -f obtener_indice_letra -o 1_obtener_indice_letra.html
+python3 -m pyflowchart nocommentary_versions/gestor_carpetas_nocommentary.py -f validar_carpeta -o 2_validar_carpeta.html
+python3 -m pyflowchart nocommentary_versions/gestor_carpetas_nocommentary.py -f obtener_matriz_archivos -o 3_obtener_matriz_archivos.html
+python3 -m pyflowchart nocommentary_versions/gestor_carpetas_nocommentary.py -f comparar_archivos -o 4_comparar_archivos.html
+python3 -m pyflowchart nocommentary_versions/gestor_carpetas_nocommentary.py -f comparar_carpetas -o 5_comparar_carpetas.html
+python3 -m pyflowchart nocommentary_versions/gestor_carpetas_nocommentary.py -f crear_carpeta_final -o 6_crear_carpeta_final.html
+
+python3 -m pyflowchart nocommentary_versions/main_nocommentary.py -f tamañoCarpeta -o 7_tamanoCarpeta.html
+python3 -m pyflowchart nocommentary_versions/main_nocommentary.py -f compararCaracteristicas -o 8_compararCaracteristicas.html
+python3 -m pyflowchart nocommentary_versions/main_nocommentary.py -f revisar_archivos -o 9_revisar_archivos.html
+python3 -m pyflowchart nocommentary_versions/main_nocommentary.py -f gestionar_historial -o 10_gestionar_historial.html
+python3 -m pyflowchart nocommentary_versions/main_nocommentary.py -f main -o 11_main.html
+
+deactivate
+
+rm -rf .venv
