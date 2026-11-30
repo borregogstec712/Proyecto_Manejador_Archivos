@@ -23,48 +23,37 @@ def obtener_matriz_archivos(ruta):  # STATUS: EN PROGRESO :|
     #-> Evaluar si conviene usar ultima fecha de modificación para evaluar
 
     carpeta = Path(ruta)
-    matriz = [[] for _ in range(27)]
-    
+    matriz = [[] for i in range(27)]    # A-Z , es 0-25, y # es 26 ; son 27 totales
 
-    if not carpeta.exists() or not carpeta.is_dir():
+
+    if not carpeta.exists() or not carpeta.is_dir():    # Es una verificación extra aunque ya se haya verificado previamente
         return "La ruta especificada no existe"
 
-    documentos = []
 
-    for archivo in carpeta.iterdir():
-        if archivo.is_file():
-
+    for archivo in carpeta.iterdir():   # Itera por cada uno de los elementos dentro de la carpeta
+        if archivo.is_file():   # Verifica que el elemento sea un archivo y no una carpeta
             primera_letra = archivo.name[0].upper()
-            if not primera_letra.isalpha():
-                primera_letra = '#'
 
-            caracteristicas = archivo.stat()
-            
-            fecha_creacion = datetime.fromtimestamp(caracteristicas.st_ctime).strftime('%Y-%m-%d %H:%M:%S')
-            fecha_modificacion = datetime.fromtimestamp(caracteristicas.st_mtime).strftime('%Y-%m-%d %H:%M:%S')
-            
-            grupo_existente = None
-            for grupo in documentos:
-                if grupo["letra"] == primera_letra:
-                    grupo_existente = grupo
-                    break
-            
-            if grupo_existente is None:
-                grupo_existente = {
-                    "letra": primera_letra,
-                    "archivos": []
-                }
-                documentos.append(grupo_existente)
+            if primera_letra.isalpha() and "A" <= primera_letra <= "Z" :
+                indice = ord(primera_letra) - 65    # ord convierte el string en su numero ASCII, como la "A" vale 66, si la letra es mayor que A o igual, nos va a dar el valor del indice
+            else:
+                indice = 26     # En caso de que el valor sea mayor que Z se pone en la categoria especial "#"
 
-            grupo_existente["archivos"].append({
-                "nombre": archivo.name,
-                "ruta_absoluta": str(archivo.resolve()),
-                "peso_kb": round(caracteristicas.st_size / 1024, 2),
-                "fecha_creacion": fecha_creacion,
-                "fecha_modificacion": fecha_modificacion,
-                "extension": archivo.suffix
-            })
-            
+            caracteristics = archivo.stat()
+            peso_kb = round(caracteristics.st_size / 1024,2)    # El tamaño que regresa originalmente .st_size esta en bytes por lo que se debe de convertir
+            fecha_modificacion = datetime.fromtimestamp(caracteristics.st_mtime).strftime("%Y-%m-%d %H:%M:%S")      # Convierte la fecha de modificación, que viene en segundos, a una fecha real y strftime le da un formato legible
+
+        datos_archivo = {
+            archivo.name, 
+            str(archivo.resolve()), # .resolve() da la ruta completa de archivo
+            peso_kb ,
+            fecha_modificacion, 
+            "y", # Se pone yes por defecto para la función de revisión, antes de construir la lista, lo que permite elegir si el archivo se incluye o no
+            "" , # Es un espacio que se queda vacio para que la funcion de comparación evalue si gano A o B
+        }
+
+        matriz[indice].append(datos_archivo)
+
     return documentos
 
 
