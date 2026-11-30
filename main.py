@@ -79,35 +79,57 @@ def compararCaracteristicas(a, b)
         return a
 
 
-def revisarArchivos():
+def revisar_archivos(matriz_final):
 
     return
+
+def gestionar_historial(modo, texto_registro=""):
+
 
 
 # MAIN
 
 def main():
     print("Hola Bienvenido a el comparador de dos carpetas!")
-    # n = int(input("Cuantos archivos deseas comparar? ")) -> A futuro evaluar como poder hacer una función que permita comparar n numero de carpetas
-    ruta1 = str(input("carpeta1: "))        # Pide la ruta 1
-    ruta2 = str(input("carpeta2: "))        # Pide la ruta 2
-    rutaDestino = str(input("Ruta de Destino: "))
-
-    if (validarCarpetas(ruta1) and validarCarpetas(ruta2)) == True :
-        a = obtenerArchivos(ruta1)
-        b = obtenerArchivos(ruta2)
 
 
-        print("Listo!")
+    # Para cumplir con el requisito de el match voy a usar un menu
+    flag = True
+    while flag == True :
+        opcion = int(input("\n-----MENU-----\n1. Crear nueva carpeta\n2. Checar el historial\n3. Salir\nSelecciona una opción: "))
 
-    else:
-        print("Coloca rutas de carpetas validas!")
 
+        match opcion :
+            case 1: # Crea una nueva carpeta
+                # n = int(input("Cuantos archivos deseas comparar? ")) -> A futuro evaluar como poder hacer una función que permita comparar n numero de carpetas
+                ruta1 = str(input("carpeta1: "))        # Pide la ruta 1
+                ruta2 = str(input("carpeta2: "))        # Pide la ruta 2
+                rutaDestino = str(input("Ruta de Destino: "))
+                
+                if (validarCarpetas(ruta1) and validarCarpetas(ruta2)) == True :
+                    matriz_a = obtenerArchivos(ruta1)
+                    matriz_b = obtenerArchivos(ruta2)
+                    print("Carpetas Validas!")
 
+                    matriz_final = comparar_carpetas(matriz_A, matriz_B)
+                    
+                    ruta_carpeta_final, total_archivos_copiados = crear_carpeta_final(matriz_final, ruta_a, nombre_nuevo)
 
-    
+                    print(f"Ruta Carpeta Final: {ruta_carpeta_final}")
+                    print(f"Total Archivos Copiados: {total_archivos_copiados}")
 
-    
+                else:
+                    print("Coloca rutas de carpetas validas!")
 
+            case 2: # Imprime el historial de versiones pasadas
+                gestionar_historial("r")
+            case 3: # Salir
+                flag = False
+                print("Saliste!")
+
+            # case 4: # Si logro hacerlo es para solo comparar los archivos e imprimirlo vaya, sin hacer ninguna copia
+
+            case _:
+                print("Elije una opción valida!")
 
 main()
