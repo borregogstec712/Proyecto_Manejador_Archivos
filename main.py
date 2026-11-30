@@ -79,9 +79,37 @@ def compararCaracteristicas(a, b):  # STATUS: LISTO!
         return a
 
 
-def revisar_archivos(matriz_final): # STATUS: FALTANTE :(
+def revisar_archivos(matriz_final): # STATUS: LISTO!
+    print("\n--- REVISIÓN DE ARCHIVOS ---")
+    print("Controles: [Enter] = Incluir | [n] = Excluir | [s] = Saltar letra | [q] = Salir y guardar\n")
 
-    return
+    for letra in matriz_final:
+        for archivo in letra:
+            info = f"[{archivo[6]}] {archivo[0]} ({archivo[2]} KB | {archivo[3]})"
+
+            while True:
+                opcion = input(f"{info} -> ¿Incluir? (Enter/n/s/q): ").strip().lower()
+
+                if opcion in ("", "y"):
+                    archivo[5] = "y"
+                    break
+                elif opcion == "n":
+                    archivo[5] = "n"
+                    print(f"Excluido: {archivo[0]}")
+                    break
+                elif opcion == "s":
+                    print("Pasando a la siguiente letra")
+                    break
+                elif opcion == "q":
+                    print("Revisión finalizada, guardando cambio")
+                    return matriz_final
+                else:
+                    print("Opción no válida. Usa Enter, 'n', 's' o 'q'.")
+
+            if opcion == "s":
+                break
+
+    return matriz_final
 
 def gestionar_historial(modo, texto_registro=""):   # STATUS: LISTO!
     archivo_historial = Path("historial.txt")
@@ -132,6 +160,10 @@ def main(): # STATUS: LISTO!
 
                     matriz_final = comparar_carpetas(matriz_A, matriz_B)
                     
+                    modificar_seleccion_archivos = input("Deseas modificar la selección de archivos? (y/n): ")
+                    if modificar_seleccion_archivos = "y" :
+                        matriz_final = revisar_archivos(matriz_final)
+
                     ruta_a = input("Ruta destino carpeta final: ")
                     nombre_nuevo = input("Nombre Carpeta final: ")
 
