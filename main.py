@@ -125,7 +125,7 @@ def gestionar_historial(modo, texto_registro=""):   # STATUS: LISTO!
             return
 
         with open("historial.txt", "r", encoding="utf-8") as archivo :
-            print("--------HISTORIAL DE EJECUCIONES--------")
+            print("\n--------HISTORIAL DE EJECUCIONES--------")
             for linea in archivo:
                 print(linea.strip())
 
@@ -154,27 +154,29 @@ def main(): # STATUS: LISTO!
         match opcion :
             case 1: # Crea una nueva carpeta
                 # n = int(input("Cuantos archivos deseas comparar? ")) -> A futuro evaluar como poder hacer una función que permita comparar n numero de carpetas
-                ruta1 = str(input("carpeta1: "))        # Pide la ruta 1
-                ruta2 = str(input("carpeta2: "))        # Pide la ruta 2
-                rutaDestino = str(input("Ruta de Destino: "))
+                ruta_A = str(input("carpeta1: "))        # Pide la ruta 1
+                ruta_B = str(input("carpeta2: "))        # Pide la ruta 2
                 
-                if (validarCarpetas(ruta1) and validarCarpetas(ruta2)) == True :
-                    matriz_a = obtenerArchivos(ruta1)
-                    matriz_b = obtenerArchivos(ruta2)
+                if (validar_carpeta(ruta_A) and validar_carpeta(ruta_B)) == True :
+                    matriz_A = obtener_matriz_archivos(ruta_A)
+                    matriz_B = obtener_matriz_archivos(ruta_B)
                     print("Carpetas Validas!")
 
                     matriz_final = comparar_carpetas(matriz_A, matriz_B)
                     
                     modificar_seleccion_archivos = input("Deseas modificar la selección de archivos? (y/n): ")
                     
-                    if modificar_seleccion_archivos = "y" :
+                    if modificar_seleccion_archivos == "y" :
                         matriz_final = revisar_archivos(matriz_final)
 
-                    ruta_a = input("Ruta destino carpeta final: ")
+                    ruta_destino = input("Ruta destino carpeta final: ")
                     nombre_nuevo = input("Nombre Carpeta final: ")
 
-                    crear_carpeta_final(matriz_final, ruta_a, nombre_nuevo)
+                    crear_carpeta_final(matriz_final, ruta_destino, nombre_nuevo)
 
+                    fecha_actual = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+                    registro = f"[{fecha_actual}] Fusión: '{ruta_A}' + '{ruta_B}' -> Carpeta creada: '{nombre_nuevo}'"
+                    gestionar_historial("a", registro)
 
                 else:
                     print("Coloca rutas de carpetas validas!")

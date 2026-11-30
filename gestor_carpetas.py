@@ -23,7 +23,7 @@ def obtener_indice_letra(nombre): # STATUS: LISTO!
 
 ## validarCarpeta(c) -> Verifica que las carpetas existan en la ruta correcta
 def validar_carpeta(ruta):  # STATUS: LISTO!
-    carpeta = Path(c)
+    carpeta = Path(ruta)
     return carpeta.is_dir()
 
 

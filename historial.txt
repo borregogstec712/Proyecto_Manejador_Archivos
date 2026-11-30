@@ -1,0 +1,1 @@
+[2026-11-30 00:48:32] Fusión: '/home/harrylee712/Documents/Escuela/Proyecto_Manejador_Archivos/CarpetaA_Pruebas' + '/home/harrylee712/Documents/Escuela/Proyecto_Manejador_Archivos/CarpetaB_Pruebas' -> Carpeta creada: 'prueba1'
