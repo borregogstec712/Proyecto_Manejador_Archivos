@@ -1,2 +1,0 @@
-zxcvbnmasdfghjklqwertyuiop1234567890poiuytrewqlkjhgfdsamnbvcxz
-qazwsxedcrfvtgbyhnujmikolp0987654321plmoknijbuhvygctfxrdzeswaq

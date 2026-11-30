@@ -1,4 +1,5 @@
 # Repositorio: https://github.com/borregogstec712/Proyecto_Manejador_Archivos
+# Como correr el programa: python main.py
 
 ##----NOTAS e IDEAS----##
 # Considerar hacer control de versiones muy basico?
