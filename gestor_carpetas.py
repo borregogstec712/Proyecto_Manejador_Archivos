@@ -153,6 +153,11 @@ def comparar_carpetas(matriz_A, matriz_B):  # STATUS: LISTO!
 
 
 def crear_carpeta_final(matriz_final, ruta_a, nombre_nuevo):    # STATUS: LISTO!
+    # Se recorre toda la matriz final, por letra y por archivo
+    # Luego crea una carpeta de destino en la carpeta padre del archivo actual
+    # y luego checa para cada archivo si es que tiene la etiqueta "y", y si si crea una ruta de destino juntando la ruta_destino y el nombre, para poder hacer la copia de ese archivo a esa ruta especifica
+    # Lo poderoso de este approach es que funciona con solo un objeto en forma de matriz que te permite modificar todo antes de hacer cualquier modificacion, y siempre se crea una nueva carpeta
+    
     ruta_destino = Path(ruta_a).parent / nombre_nuevo
     ruta_destino.mkdir(parents=True, exist_ok=True)
 

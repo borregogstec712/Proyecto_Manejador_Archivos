@@ -80,6 +80,11 @@ def compararCaracteristicas(a, b):  # STATUS: LISTO!
 
 
 def revisar_archivos(matriz_final): # STATUS: LISTO!
+
+    # revisar_archivos simplmente te permita cortar en cualquier momento o pasar al siguiente archivo con enter( y dejarlo en "y"), o pasar a la siguiente letra con "s" , y salirte en cualquier momento. 
+    # Entonces antes de todo antes de crear la carpeta se le pregunta al usuario si desea checar los archivos, si si, se pasa a revisar_archivos(), y ya te permite cortar cuando quieras, y simplemente actualiza la matriz_final, si no simplmente se hace la copia
+    # revisar_archivos simplemente cambia la matriz_final, el apartado de "y" o "n" , que es lo que se analiza para ver si el archivo se incluye o no, y por default viene en "y"
+
     print("\n--- REVISIÓN DE ARCHIVOS ---")
     print("Controles: [Enter] = Incluir | [n] = Excluir | [s] = Saltar letra | [q] = Salir y guardar\n")
 
