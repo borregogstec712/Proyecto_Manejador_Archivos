@@ -152,7 +152,19 @@ def comparar_carpetas(matriz_A, matriz_B):  # STATUS: LISTO!
     return matriz_final
 
 
-def crear_carpeta_final(matriz_final, ruta_a, nombre_nuevo):    # STATUS: FALTANTE :(
+def crear_carpeta_final(matriz_final, ruta_a, nombre_nuevo):    # STATUS: LISTO!
+    ruta_destino = Path(ruta_a).parent / nombre_nuevo
+    ruta_destino.mkdir(parents=True, exist_ok=True)
+
+    for letra in matriz_final:
+        for archivo in letra:
+            if archivo[5] == "y":
+                origen = archivo[1]
+                destino = ruta_destino / archivo[0]
+                shutil.copy2(origen, destino)   # shutil2 conserva los metadatos originales al hacer la copia en vez de los del momento en el que se corre el script
+
+    print(f"Carpeta '{nombre_nuevo}' creada en: {ruta_destino}")
+
     return
 
 
