@@ -9,6 +9,17 @@ import string
 
 #-----FUNCIONES RELACIONADAS CON EL MANEJO DE ARCHIVOS-----#
 
+# Función que me permite sacar el infice directo de una letra para la funcióm comparar_carpetas()
+def obtener_indice_letra(nombre): # STATUS: LISTO!
+    if not nombre:
+        return 26
+    
+    primera_letra = nombre[0].upper()
+    if "A" <= primera_letra <= "Z":
+        return ord(primera_letra) - 65
+    
+    return 26
+
 
 ## validarCarpeta(c) -> Verifica que las carpetas existan en la ruta correcta
 def validar_carpeta(ruta):  # STATUS: LISTO!
@@ -44,19 +55,19 @@ def obtener_matriz_archivos(ruta):  # STATUS: LISTO!
             fecha_modificacion = datetime.fromtimestamp(caracteristics.st_mtime).strftime("%Y-%m-%d %H:%M:%S")      # Convierte la fecha de modificación, que viene en segundos, a una fecha real y strftime le da un formato legible
             fecha_modificacion_segundos = caracteristics.st_mtime   # Guardo la fecha en segundo especificamente para hacer la comparación de fecha de origen mas facil al comparar archivos
 
-        datos_archivo = [
-            archivo.name, 
-            str(archivo.resolve()), # .resolve() da la ruta completa de archivo
-            peso_kb ,
-            fecha_modificacion, 
-            fecha_modificacion_segundos,
-            "y", # Se pone yes por defecto para la función de revisión, antes de construir la lista, lo que permite elegir si el archivo se incluye o no
-            "" , # Es un espacio que se queda vacio para que la funcion de comparación evalue si gano A o B ; Esto es vital al dar la información final, de cuantos de los documentos vienen de A y cuantos de B
-        ]
+            datos_archivo = [
+                archivo.name, 
+                str(archivo.resolve()), # .resolve() da la ruta completa de archivo
+                peso_kb ,
+                fecha_modificacion, 
+                fecha_modificacion_segundos,
+                "y", # Se pone yes por defecto para la función de revisión, antes de construir la lista, lo que permite elegir si el archivo se incluye o no
+                "" , # Es un espacio que se queda vacio para que la funcion de comparación evalue si gano A o B ; Esto es vital al dar la información final, de cuantos de los documentos vienen de A y cuantos de B
+            ]
+            
+            matriz[indice].append(datos_archivo)
 
-        matriz[indice].append(datos_archivo)
-
-    return documentos
+    return matriz
 
 
 def comparar_archivos(archivo_A, archivo_B):    # STATUS: LISTO!
@@ -80,10 +91,10 @@ def comparar_archivos(archivo_A, archivo_B):    # STATUS: LISTO!
             ganador = archivo_B.copy()
             ganador[6] = "GB"
         elif archivo_A[2] == archivo_B[2] :
-            if archivo_A[5] > archivo_B[5]:
+            if archivo_A[4] > archivo_B[4]:
                 ganador = archivo_A.copy()
                 ganador[6] = "GA"
-            elif archivo_A[5] < archivo_B[5] :
+            elif archivo_A[4] < archivo_B[4] :
                 ganador = archivo_B.copy()
                 ganador[6] = "GB"
             else: 
@@ -93,39 +104,50 @@ def comparar_archivos(archivo_A, archivo_B):    # STATUS: LISTO!
         return ganador
 
 
-def comparar_carpetas(matriz_A, matriz_B):  # STATUS: EN PROGRESO :|
+def comparar_carpetas(matriz_A, matriz_B):  # STATUS: LISTO!
 
-    ### Falta corregir esto, me confundi e hice mal la planeación, tengo que acabar los ciclos, es la parte mas complicada.
+    # Este codigo lo que hace es que compara dos matrices de las dos carpetas, para armar una matriz final que tenga todos los punteros de que archivos se usan, para que al construir la carpeta se base en eso
+    # Se empieza con los archivos de matriz_A , se checa la primera letra del nombre, se hace upper, y luego se entra a esa sección de la matriz_B
+    # Ya ahi se empieza a comparar archivo por archivo para haber si hay coincidencias de nombre
+    # Empieza con una variable llamada mejor_archivo, que es una lista
+    # Y se empieza a comparar por nombre contra todos los archivos del mismo grupo de letra
+    # Si no se encuentra ninguna coincidencia, simplemente se hace un append en la seccion de la letra correcta de la matriz_final, y se appende ese objeto del archivo
+    # Si si se encuentra un objeto con el mismo nombre, entonces se llama a la función comparar_archivos(), y se obtiene un objeto final, que se vuelve el mejor_archivo nuevo, y sigue el ciclo
+    # Esto se hace con el objetivo de ver si no es que se repite el mismo archivo varias veces en la misma carpeta, y asi se sigue evaluando , solo hasta el final se hace append al mejor_archivo final
+    # Entonces el algoritmo se basa siempre en la primera letra del nombre del archivo, en vez de irse en orden alfabetico, haciendo el codigo mas eficiente
+    # Se hace un doble recorrido, primero se compara la matriz_A contra matriz_B y luego matriz_B contra matriz_A , evitando que me falten archivos
 
-    # Lo que este codigo hace es que agarra dos diccionarios(que ya estan organizados por letra),
-    # Y luego crea un nuevo diccionario -> que tambien va a estar organozado por letra, donde se van a guardar
+    matriz_final = [[] for i in range(27)]    # A-Z , es 0-25, y # es 26 ; son 27 totales
 
-    matriz_final  = []   # Crea un diccionario final
+    for letra in matriz_A :
+        for archivo in letra :
+            nombre_archivo_home = archivo[0]
+            indice_home = obtener_indice_letra(nombre_archivo_home)
 
-    for letraA in a :
+            mejor_archivo = archivo.copy()
+            mejor_archivo[6] = "SA"
 
-        grupo_existente = None
-        for grupo in documentos:
-            if grupo["letra"] == letraA
-                grupo_existente = grupo
-                break
-        
-        if grupo_existente is None:
-            grupo_existente = {
-                "letra": letraA,
-                "archivos": []
-            }
-            documentos.append(grupo_existente)
+            for archivo_b in matriz_B[indice_home]:
+                if mejor_archivo[0] == archivo_b[0]:
+                    mejor_archivo = comparar_archivos(mejor_archivo, archivo_b)
 
-        for i in range(len(letraA)) :
-            for letraB in b :
-                for j in range(len(letraB))
-                    estatus = False
+            matriz_final[indice_home].append(mejor_archivo)
 
-                    estatus, archivo = compararArchivos(i, j)
+    for letra in matriz_B :
+        for archivo in letra :
+            nombre_archivo_home = archivo[0]
+            indice_home = obtener_indice_letra(nombre_archivo_home)
+            
+            existe = False
+            for archivo_f in matriz_final[indice_home]:
+                if archivo[0] == archivo_f[0]:
+                    existe = True
+                    break
 
-                    if estatus == True :
-                    # Aqui deberia entonces de agregar este diccionario/objeto con lo datos, a una letra especifica, que se supone que es en la que estoy, pero copiandolo en el nuevo diccionario final
+            if not existe:
+                nuevo_b = archivo.copy()
+                nuevo_b[6] = "SB"
+                matriz_final[indice_home].append(nuevo_b)
 
     return matriz_final
 
