@@ -1,19 +1,30 @@
+##----BIBLIOTECAS----##
+from pathlib import Path
+from datetime import datetime
+import math
+import shutil
+import string
+
+
+
 #-----FUNCIONES RELACIONADAS CON EL MANEJO DE ARCHIVOS-----#
 
 
 ## validarCarpeta(c) -> Verifica que las carpetas existan en la ruta correcta
-def validar_carpeta(ruta):
+def validar_carpeta(ruta):  # STATUS: LISTO!
     carpeta = Path(c)
     return carpeta.is_dir()
 
 
-def obtener_matriz_archivos(ruta):
+def obtener_matriz_archivos(ruta):  # STATUS: EN PROGRESO :|
     
     # Obtiene los archivos de una carpeta y su peso
     #-> Actualización: Tambien obtener su ruta absoluta para usarla al agregar los archivos en la nueva carpeta
     #-> Evaluar si conviene usar ultima fecha de modificación para evaluar
 
-    carpeta = Path(c)
+    carpeta = Path(ruta)
+    matriz = [[] for _ in range(27)]
+    
 
     if not carpeta.exists() or not carpeta.is_dir():
         return "La ruta especificada no existe"
@@ -58,7 +69,9 @@ def obtener_matriz_archivos(ruta):
 
 
 
-def comparar_archivos(archivo_A, archivo_B):
+
+
+def comparar_archivos(archivo_A, archivo_B):    # STATUS: EN PROGRESO :|
     # Agarra dos archivos, que en verdad no son archivos ni nada, son objetos guardados en el diccionario.
     # Esta es la función que no sabe nada, simplemente se le pasan dos objetos, no sabe si son de la misma letra, si tienen el mismo nombre, etc...
     # El proposito de la función es que sea usada por la funcion compararCarpetas(a, b) para ir comparando grupo por grupo de letras, archivo por archivo
@@ -83,11 +96,11 @@ def comparar_archivos(archivo_A, archivo_B):
     return estatus, archivo
 
 
-def crear_carpeta_final(matriz_final, ruta_a, nombre_nuevo):
+def crear_carpeta_final(matriz_final, ruta_a, nombre_nuevo):    # STATUS: FALTANTE :(
     return
 
 
-def comparar_carpetas(matriz_A, matriz_B):
+def comparar_carpetas(matriz_A, matriz_B):  # STATUS: EN PROGRESO :|
 
     ### Falta corregir esto, me confundi e hice mal la planeación, tengo que acabar los ciclos, es la parte mas complicada.
 

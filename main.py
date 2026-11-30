@@ -7,25 +7,6 @@
     #-> Que solo genere un nuevo archivo, que le ponga el nombre en comun y que los pasados los guarde con nombres diferentes basandose en si eran la carpeta 1 o 2
     #-> Inicialmente habia considerado hacer una comparación de archivos directa basandome en el sort que obtenia al ordenas basandome en comparación directa, pero le añade demasiado tiempo, por lo que decidi modificar el algoritmo y mejor hacer una comparación en arbol basandome en las primeras letras y peso, osea, solo se compara el archivo contra el subset de archivos con la misma letra, que este como en arbol, y luego se hace la comparación por nombre y peso, pero no se hace directamente en la lista original
 
-
-##----------------CODIGO----------------##
-
-##----BIBLIOTECAS----##
-from pathlib import Path
-from datetime import datetime
-import math
-import shutil
-import string
-
-from gestor_carpetas import (
-    validar_carpeta,
-    obtener_matriz_archivos,
-    comparar_archivos,
-    crear_carpeta_final,
-    comparar_carpetas
-)
-
-
 ##----REHACER EL PROGRAMA----##
 ## Estoy pensando hacer el programa, quiero hacer una estructura mas simple, se me estaba ocurriendo algo simple
 ## que al hacer la comparación de los archivos lo que se guarde sea la ruta correcta al archivo, osea, 
@@ -59,18 +40,37 @@ from gestor_carpetas import (
 
 
 
+
+##----------------CODIGO----------------##
+
+##----BIBLIOTECAS----##
+from pathlib import Path
+from datetime import datetime
+import math
+import shutil
+import string
+
+from gestor_carpetas import (
+    validar_carpeta,
+    obtener_matriz_archivos,
+    comparar_archivos,
+    crear_carpeta_final,
+    comparar_carpetas
+)
+
+
 ##----FUNCIONES----##
     
 # def compararArchivosMD(a, b): --> Asume que ya se sabe que dos archivos md tienen cierto nivel de similitud dentro de un cierto rango definido en una función que valide, en la función compararArchivos(a, b), y en esos casos especificos de coincidencia de al menos el peso en un rango, mas nombre, se entra, y se reconstruye un nuevo archivo
 
-def tamañoCarpeta(c):
+def tamañoCarpeta(c):   # STATUS: LISTO!
     ruta_carpeta = Path("c")
     n = sum(1 for archivo in ruta_carpeta.iterdir() if archivo.is_file())
     return n
     #-> Regresa el numero de archivos en una carpeta
 
 
-def compararCaracteristicas(a, b)
+def compararCaracteristicas(a, b):  # STATUS: LISTO!
     if a > b :
         return a 
     elif a < b :
@@ -79,17 +79,36 @@ def compararCaracteristicas(a, b)
         return a
 
 
-def revisar_archivos(matriz_final):
+def revisar_archivos(matriz_final): # STATUS: FALTANTE :(
 
     return
 
-def gestionar_historial(modo, texto_registro=""):
+def gestionar_historial(modo, texto_registro=""):   # STATUS: LISTO!
+    archivo_historial = Path("historial.txt")
+
+    if modo == "r":
+        if not archivo_historial.exists():
+            print("Error: Esta es la primera ejecución, el archivo no existe, no hay historial aun")
+            return
+
+        with open("historial.txt", "r", encoding="utf-8") as archivo :
+            print("--------HISTORIAL DE EJECUCIONES--------")
+            for linea in archivo:
+                print(linea.strip())
+
+
+    elif modo == "a":       # El texto_registro ya debe de estar formateado correctamente antes de pasarse al historial
+        with open("historial.txt", "a", encoding="utf-8") as archivo :
+            archivo.write(texto_registro + "\n")
+
+    else:
+        print("Error: Modo no valido")
 
 
 
-# MAIN
+##----MAIN----##
 
-def main():
+def main(): # STATUS: LISTO!
     print("Hola Bienvenido a el comparador de dos carpetas!")
 
 
